@@ -4,6 +4,34 @@
 
 文档中文；未列出的内部整理不单独记录。
 
+## [6.1.4] - 2026-12-02（修复 CI pyc 案例被 runner Python 3.14 拒绝 + 上游 7.0.0 巡检记录）
+
+### Fixed
+- **修复 domain-cases 的 `inspect-python-pyc` 在远端 CI 稳定失败**（passed=15 / failed=1，rc=1）。
+  根因：GitHub `ubuntu-latest` 已滚动到 Ubuntu 26.04（系统 Python 3.14.4），而 REA 6.9.0 的
+  pyc marshal code layout 仅钉到 CPython 3.13；3.14 magic（3627）在 marshal profile 表中缺失，
+  parser 判 `unsupported` 拒绝。本地 3.10 / 3.11 / 3.12 编译的 pyc 均可正常解析，故此前本地不可复现。
+  修复：`ci.yml` 的 domain-cases 作业用 `actions/setup-python@v5` 钉 **Python 3.12** 编译 pyc fixture，
+  不再依赖 runner 系统解释器版本；3.12 编译产物经 REA 6.9.0 解析回归通过（5 个 code objects，常量命中）。
+
+### Upstream（weekly audit 2026-12-02）
+- **REA latest 7.0.0（新 major）标记 held/blocked，维持 6.9.0**：help 命令清单 **219** 条，相对
+  6.9.0 基线 198 条 **+21 / -0**（无命令移除）；`engines` 门禁未变（`^22.23.4 || ^24.22.1 || >=26.12.1`）。
+  其 Ghidra 策略仍为 verified build **12.2** + **JDK 25**，12.1.x 判 `unsupported`。按升级规则新 major
+  不自动跟，且 12.2 / JDK 25 三平台改造与 CI 回归尚未完成，待链路就绪后再联动。
+- **Node v24 最新 24.23.0**（24.22.3 → 24.23.0，minor）：changelog 为纯增量 API（buffer / http /
+  perf_hooks 等），无破坏性移除，落在 engines `^24.22.1` 范围内。主链路 held，单独升 Node 需同步离线包、
+  CI 缓存键与 SBOM，本轮保守不跟，留待 REA 联动时一起升级；v26.14.0 跨 major 不跟。
+- 7.0.0 Evidence schema 观察：`format` / `architecture` 仍在 `subject` 下（与 6.9.0 同路径；6.10.1 曾
+  迁到 `subject.identity`），未来联动时复核断言器读取路径。
+
+### Validation
+- 本机回归：`tests/run.sh` **117/117 通过**；ShellCheck 全仓库 **52 个脚本零告警**；`verify.sh` **9/9**；
+  `run-cases.sh` **10 个二进制**断言全过；`mcp-setup.sh --check` 握手通过，stdio `tools/list` 返回 **255**
+  个工具，Ghidra provider 12.1.4 可用；文档 **88 md / 585 链接，死链 0**。
+- 未实测项如实标注：needs-device（真机/存活调试目标）、needs-macos、needs-jeb、ChromeOS、Docker 容器与
+  本机便携 pwsh 不在本 Linux 环境复现；macOS/Windows 装机与 PS1 侧由 CI runner 交叉回归覆盖。
+
 ## [6.1.3] - 2026-11-18（上游 REA 6.9.0 适配 + 命令基线 +21 + Ghidra 兼容策略复核）
 
 ### Upstream

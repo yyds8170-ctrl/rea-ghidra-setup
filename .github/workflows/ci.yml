@@ -501,7 +501,10 @@ jobs:
   # 单个工具装不上不阻断：运行器会把对应案例显式计 skip（见 scripts/run-domain-cases.sh）。
   domain-cases:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest   # 24.04：tshark 为 Wireshark 4.x，满足 REA pcap provider
+    # runner 已滚动到 Ubuntu 26.04（自带 Python 3.14.4）；REA 6.9.0 的 pyc marshal
+    # layout 仅钉到 CPython 3.13，3.14 magic 会被 parser 判 unsupported。故下方显式
+    # setup-python 钉 3.12 编译 pyc fixture，不依赖 runner 系统解释器版本。
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -510,6 +513,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+
+      - name: 钉 Python 3.12（REA 6.9.0 pyc 解析仅支持到 3.13；避免 runner 3.14 编译 fixture 被拒）
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
       - name: 缓存 npx 包（rea-agents 只随版本变）
         uses: actions/cache@v4
