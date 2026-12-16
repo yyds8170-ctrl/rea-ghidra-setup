@@ -507,6 +507,8 @@ scripts/web-analyze.sh --har ./抓包.har                            # HAR 离�
 
 ## 版本历史
 
+- **v6.1.5（2026-12-16，上游 7.1.0 巡检记录，运行时锁定不变）**
+  - 上游核对：REA 7.1.0（7.x 线 minor，help 230 条，相对基线 +32）仍需 Ghidra 12.2 + JDK25，按规则 held/blocked；Node 24.24.0（minor，纯增量）待联动，维持 REA 6.9.0 / Node 24.22.3 / Ghidra 12.1.4 / JDK21。
 - **v6.1.4（2026-12-02，修复 CI pyc 案例 + 上游 7.0.0 巡检）**
   - 修复 domain-cases 的 `inspect-python-pyc`：runner 滚动到 Ubuntu 26.04（Python 3.14.4），REA 6.9.0 的 pyc 解析仅支持到 3.13；CI 用 `setup-python` 钉 3.12 编译 fixture；
   - 上游核对：REA 7.0.0（major，仍需 Ghidra 12.2 + JDK25）与 Node 24.23.0（minor，纯增量）按规则 held/blocked，维持 REA 6.9.0 / Node 24.22.3。
