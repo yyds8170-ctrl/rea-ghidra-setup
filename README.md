@@ -507,6 +507,8 @@ scripts/web-analyze.sh --har ./抓包.har                            # HAR 离�
 
 ## 版本历史
 
+- **v6.1.6（2026-12-23，上游 7.2.0 巡检记录，运行时锁定不变）**
+  - 上游核对：REA 7.2.0（7.x 线 minor，help 233 条，相对基线 +35/-0，相对 7.1.0 净增 3）仍需 Ghidra 12.2 + JDK25，按规则 held/blocked；Node 24.24.0（minor，纯增量）待联动，维持 REA 6.9.0 / Node 24.22.3 / Ghidra 12.1.4 / JDK21。
 - **v6.1.5（2026-12-16，上游 7.1.0 巡检记录，运行时锁定不变）**
   - 上游核对：REA 7.1.0（7.x 线 minor，help 230 条，相对基线 +32）仍需 Ghidra 12.2 + JDK25，按规则 held/blocked；Node 24.24.0（minor，纯增量）待联动，维持 REA 6.9.0 / Node 24.22.3 / Ghidra 12.1.4 / JDK21。
 - **v6.1.4（2026-12-02，修复 CI pyc 案例 + 上游 7.0.0 巡检）**

@@ -4,6 +4,33 @@
 
 文档中文；未列出的内部整理不单独记录。
 
+## [6.1.6] - 2026-12-23（上游 7.2.0 巡检记录，运行时锁定不变）
+
+### Upstream（weekly audit 2026-12-23）
+- **REA latest 7.2.0（7.x 线 minor）标记 held/blocked，维持 6.9.0**：help 命令清单 **233** 条，
+  相对 6.9.0 基线 198 条 **+35 / -0**（无命令移除）；相对 7.1.0（230 条）净增 **3** 条、无删除。
+  `engines` 门禁未变（`^22.23.4 || ^24.22.1 || >=26.12.1`）；bin 入口未变（`rea` / `rea-agents`）；
+  顶层依赖 **44 项无增删**，8 项版本变化：cross-spawn 7.1.2 → 8.0.0（内部使用的 major bump）、
+  tokenx 2.2.2 → 2.3.0、isomorphic-git 1.44.19 → 1.45.3、ws 8.23.0 → 8.23.2、
+  playwright-core 1.65.1 → 1.65.2、@babel/parser 与 @babel/types 8.1.3 → 8.1.5、@zip.js/zip.js 2.25.0 → 2.25.1。
+  其 Ghidra 策略仍为 verified build **12.2** + **JDK 25**，12.1.x 判 `unsupported`（与 7.1.0 策略逐字一致）。
+  前置 12.2 / JDK 25 三平台改造与 CI 回归尚未完成，按规则新 major 线不自动跟，待链路就绪后再联动。
+  7.2.0 相对 7.1.0 新增命令：`cluster-artifacts`、`inspect-file-strings`、`inspect-python-wheel`。
+- **Node v24 最新 24.24.0**（24.22.3 → 24.24.0，minor）：同 major v24 内向后兼容，落在 engines `^24.22.1`
+  范围内。主链路 held，单独升 Node 需同步离线包、CI 缓存键与 SBOM，本轮保守不跟，留待 REA 联动时一起升级；
+  v26.15.1 跨 major 不跟。
+- Evidence schema 观察延续：`subject.format/architecture` 与 `subject.identity` 两种读取路径并存
+  （6.10.1 曾迁到 `subject.identity`，7.0.0 / 7.1.0 / 7.2.0 两种路径并存），未来联动时复核断言器两层兼容。
+
+### Validation
+- 本机回归：`tests/run.sh` **117/117 通过**；ShellCheck 全仓库 **52 个脚本零告警**；`verify.sh` **9/9**；
+  `run-cases.sh` **10 个二进制**断言全过；`mcp-setup.sh --check` 握手通过，stdio `tools/list` 返回 **255**
+  个工具，Ghidra provider 12.1.4 可用；导出自测 functions=21 strings=83 symbols=102 calls=14 decompiled=18；
+  批量端到端 3 成功 + 缓存命中 3 + 失败隔离 + 空产物隔离通过；报告 md/html 与 10 个 JSON 产物齐全；
+  文档 **88 md / 585 链接，死链 0**；12 个 PS1 文件语法解析通过。
+- 未实测项如实标注：needs-device（真机/存活调试目标）、needs-macos、needs-jeb、ChromeOS、Docker 容器与
+  本机便携 pwsh 不在本 Linux 环境复现；macOS/Windows 装机与 PS1 侧由 CI runner 交叉回归覆盖。
+
 ## [6.1.5] - 2026-12-16（上游 7.1.0 巡检记录，运行时锁定不变）
 
 ### Upstream（weekly audit 2026-12-16）
