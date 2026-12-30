@@ -4,6 +4,35 @@
 
 文档中文；未列出的内部整理不单独记录。
 
+## [6.1.7] - 2026-12-30（周巡检复核，运行时锁定不变）
+
+### Upstream（weekly audit 2026-12-30）
+- **REA latest 仍为 7.2.0，无新发布**，维持 held/blocked 与 6.9.0 锁定：本地解包 6.9.0 官方 help 与基线
+  **198 条逐条一致（+0 / -0）**，无重复、字典序正确；7.2.0 help 仍 **233** 条，相对基线 **+35 / -0**，
+  相对 7.1.0（230 条）净增 3 条、无删除（`cluster-artifacts`、`inspect-file-strings`、`inspect-python-wheel`），
+  结论与 6.1.6 一致。`engines` 门禁未变（`^22.23.4 || ^24.22.1 || >=26.12.1`），bin 入口未变；其 Ghidra
+  策略仍为 verified build **12.2** + **JDK 25**，12.1.x 判 `unsupported`，前置 12.2 / JDK25 三平台改造未联动，
+  按规则新 major 线不自动跟。
+- **Node**：v24 同 major 最新仍 **24.24.0**（24.22.3 → 24.24.0，minor，落在 engines `^24.22.1` 范围），
+  主链路 held，单独升 Node 需同步离线包、CI 缓存键与 SBOM，本轮保守不跟，留待 REA 联动；v26.15.1 跨 major 不跟。
+- **Ghidra 12.2 / JDK21 21.0.13.1+2**：Ghidra 12.2 对 REA 6.9.0 属 compatible unverified-build，保守锁
+  verified 12.1.4；JDK 仅锁 major 21，安装时拉最新 GA。
+
+### CI 复核
+- 12-28 定时 CI 的 e2e (macos) 步骤被取消：job 未分到 runner（runner 为空）、约 15 分钟后 cancelled，其余 9 个
+  job（含 linux / windows / domain-cases）全部成功；判定为托管 macos runner 排队环境性取消，非代码回退。
+  本轮重新触发全量 workflow_dispatch 复测。
+
+### Validation
+- 本机回归：`tests/run.sh` **117/117 通过**；ShellCheck 全仓库 **52 个脚本零告警**；`verify.sh` **9/9**
+  （procs=28 strings=83，Ghidra 12.1.4）；`run-cases.sh` **10 个二进制**断言全过；`mcp-setup.sh --check`
+  握手通过，stdio `tools/list` 返回 **255** 个工具，Ghidra provider 12.1.4 可用；导出自测
+  functions=21 strings=83 symbols=102 calls=14 decompiled=18；批量端到端 3 成功 + 缓存命中 3 + 失败隔离 +
+  空产物隔离通过；报告 md/html 与 10 个 JSON 产物齐全；文档 **88 md / 585 链接，死链 0**；**13** 个 PS1 文件
+  pwsh 7.5.2 语法解析通过。
+- 未实测项如实标注：needs-device（真机/存活调试目标）、needs-macos、needs-jeb、ChromeOS、Docker 容器与
+  本机便携 pwsh 不在本 Linux 环境复现；macOS/Windows 装机与 PS1 侧由 CI runner 交叉回归覆盖。
+
 ## [6.1.6] - 2026-12-23（上游 7.2.0 巡检记录，运行时锁定不变）
 
 ### Upstream（weekly audit 2026-12-23）
