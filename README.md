@@ -507,6 +507,8 @@ scripts/web-analyze.sh --har ./抓包.har                            # HAR 离�
 
 ## 版本历史
 
+- **v6.1.8（2026-12-30，复测轮：全量 CI 10/10 复绿）**
+  - 上游复核与 v6.1.7 一致：REA 7.2.0 held/blocked（help 233 条，基线 198 条 +0/-0），Node 24.24.0 待联动，运行时锁定不变；再次触发全量 workflow_dispatch（run 52672825327）**10/10 全绿**（e2e macos 25 步成功）；前次取消的 check-run annotation 为 GitHub macOS arm64 runner 容量受限，非仓库问题。
 - **v6.1.7（2026-12-30，周巡检复核，运行时锁定不变）**
   - 上游复核：REA 仍 7.2.0（help 233 条，基线 198 条 +0/-0），仍需 Ghidra 12.2 + JDK25，按规则 held/blocked；Node 24.24.0（minor）待联动，维持 REA 6.9.0 / Node 24.22.3 / Ghidra 12.1.4 / JDK21。12-28 定时 CI 的 macos e2e 为 runner 排队环境性取消，非代码回退。
 - **v6.1.6（2026-12-23，上游 7.2.0 巡检记录，运行时锁定不变）**

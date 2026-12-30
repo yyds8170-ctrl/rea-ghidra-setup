@@ -4,6 +4,36 @@
 
 文档中文；未列出的内部整理不单独记录。
 
+## [6.1.8] - 2026-12-30（复测轮：全量 CI 10/10 复绿 + 平台容量取消证据留档）
+
+### Upstream（复核）
+- 上游与 6.1.7 一致：`npm view rea-agents` latest 仍为 **7.2.0**（无新发布），Ghidra 最新仍为 12.2
+  build（20261016），Node v24 最新 24.24.0，JDK 21 GA 21.0.13.1+2-LTS。本次 `npx rea-agents@latest --help`
+  实测成功（260 行，rea@7.2.0），与解包 7.2.0 的 help 逐字一致；本地 6.9.0 help 与基线 **198 条**逐条一致
+  （**+0 / -0**），7.2.0 相对基线仍 **+35 / -0**，相对 7.1.0 净增 3 条（`cluster-artifacts`、
+  `inspect-file-strings`、`inspect-python-wheel`）；Ghidra 策略文件与 7.1.0 逐字一致（verified build 12.2 +
+  JDK 25，12.1.x 判 `unsupported`）。运行时锁定不变：REA 6.9.0 / Ghidra 12.1.4 / JDK 21 / Node 24.22.3。
+
+### CI 复测
+- 12-30 03:05 UTC 的 workflow_dispatch（run 52668028621）中 e2e (macos) 再次 cancelled：runner 为空、0 步、
+  正好 15 分钟后取消。其 check-run annotation 原文为 `The job was not acquired by Runner of type hosted even
+  after multiple attempts`（failure）与 `Due to capacity constraints, jobs targeting macOS arm64 runners may
+  experience longer queue times.`（notice），与 12-28 定时 run 52288066782 的 annotation 一致，确认是 GitHub
+  macOS arm64 托管 runner 容量受限，非仓库代码或配置问题。
+- 随后再次触发全量 workflow_dispatch（run **52672825327**）：**10/10 全绿**——e2e (macos) 25 步成功
+  （verify-macos.sh 9/9，run-cases 10 个二进制通过）、e2e (linux) / e2e (windows) 25 步成功、domain-cases
+  passed=16 failed=0、docker / docker-arm64 / fixture-multiarch / checksum / lint-ps / lint-build 均 success。
+
+### Validation
+- 复测与 6.1.7 一致：`tests/run.sh` **117/117 通过**（带 OFFLINE_DIR 时 python unittest 32/32、无 skip）；
+  ShellCheck **52 个脚本零告警**；`verify.sh` **9/9**（procs=28 strings=83）；`run-cases.sh` **10 个二进制**；
+  `mcp-setup.sh --check` 握手通过，stdio `tools/list` **255** 个工具、Ghidra provider 12.1.4；导出自测
+  functions=21 strings=83 symbols=102 calls=14 decompiled=18；批量端到端 3 成功 + 缓存命中 3 + 失败隔离 +
+  空产物隔离通过；报告 md/html + 10 个 JSON 产物齐全；文档 **88 md / 585 链接，死链 0**；**13** 个 PS1 文件
+  pwsh 7.5.2 语法解析通过。
+- 未实测项同上：needs-device（真机/存活调试目标）、needs-macos、needs-jeb、ChromeOS、Docker 容器与
+  本机便携 pwsh 不在本 Linux 环境复现；macOS/Windows 装机与 PS1 侧由 CI runner 交叉回归覆盖。
+
 ## [6.1.7] - 2026-12-30（周巡检复核，运行时锁定不变）
 
 ### Upstream（weekly audit 2026-12-30）
